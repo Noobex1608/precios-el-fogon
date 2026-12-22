@@ -1,0 +1,22 @@
+name: Precios
+on:
+  schedule:
+    - cron: '0 11 1,15 * *' # 06:00 en Ecuador, el 1 y el 15
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test
+      - run: node actualizar.mjs
+      - if: always()
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add precios.json
+          git diff --cached --quiet || git commit -m "Precios del $(TZ=America/Guayaquil date +%F)"
+          git push
